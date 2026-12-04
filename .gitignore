@@ -1,2 +1,26 @@
+# File immagine troppo grandi (6GB)
+*.img
+*.iso
+
+# File di log temporanei
+*.log
+build-*.log
+
+# Output di installazione
+install.txt
+output.pdf
+
+# Directory personali/proprietarie
+FADINMED/
+"IK Multimedia"
+YamagiQ2/
+
+# Directory di build temporanee
+/var/tmp/
+/tmp/
+
+# File di sessione specifici per singolo utente (opzionale)
+# session-*.md
+
+# Executables generati
 debian-riscv64-ram-mate.img
-/tmp/build*.log
