@@ -20,7 +20,7 @@ YamagiQ2/
 /tmp/
 
 # File di sessione specifici per singolo utente (opzionale)
-# session-*.md
+session-*.md
 
 # Executables generati
 debian-riscv64-ram-mate.img
