@@ -1,84 +1,84 @@
 # Debian riscv64 + MATE 100% in RAM - Build Script
 
-Questo repository contiene uno script per costruire un'immagine avviabile UEFI su computer x86_64 che avvii automaticamente QEMU e una piccola distribuzione Debian Trixie `riscv64` con desktop MATE.
+This repository contains a script to build a UEFI-bootable image on an x86_64 computer that automatically starts QEMU and a small Debian Trixie `riscv64` distribution with MATE desktop.
 
-Il guest utilizza `live-boot` con il parametro `toram`; il sistema operativo RISC-V lavora quindi dalla RAM e le modifiche sono volatili (a meno di non usare la partizione di persistenza descritta sotto).
+The guest uses `live-boot` with the `toram` parameter; the RISC-V operating system therefore works from RAM and changes are volatile (unless using the persistence partition described below).
 
-## 📋 Requisiti di Sistema
+## 📋 System Requirements
 
-### ⚙️ Per costruire l'immagine (sistema OSPITE)
+### ⚙️ To build the image (HOST system)
 
-Questi sono i requisiti minimi per eseguire `build-riscv64-ram-mate.sh`:
+These are the minimum requirements to run `build-riscv64-ram-mate.sh`:
 
-| Componente | Minimo | Consigliato |
-|------------|--------|-------------|
-| **Architettura CPU** | x86_64 (64-bit) | x86_64 con più core |
-| **RAM del sistema** | 4 GB | 8 GB+ (per velocità di build) |
-| **Spazio disco libero** | 20 GB | 50 GB+ (i pacchetti riscv64 sono molti) |
-| **Sistema Operativo** | Linux (Debian 12+, Ubuntu, Fedora) | Qualsiasi distro con `bash`, `git`, `sudo` |
-| **Supporto virtualization** | VT-x (Intel) o AMD-V (consigliato per eseguire il VM) | Non strettamente richiesto per la build |
+| Component | Minimum | Recommended |
+|-----------|---------|-------------|
+| **CPU Architecture** | x86_64 (64-bit) | x86_64 with more cores |
+| **Host RAM** | 4 GB | 8 GB+ (for faster build) |
+| **Free disk space** | 20 GB | 50 GB+ (riscv64 packages are numerous) |
+| **Operating System** | Linux (Debian 12+, Ubuntu, Fedora) | Any distro with `bash`, `git`, `sudo` |
+| **Virtualization support** | VT-x (Intel) or AMD-V (recommended to run the VM) | Not strictly required for the build |
 
-⚠️ **IMPORTANTE:** Non è possibile costruire l'immagine su hardware degli anni 2000 (architettura i386, memoria < 1GB). È necessaria un'architettura x86_64 moderna.
+⚠️ **IMPORTANT:** It is not possible to build the image on hardware from the 2000s (i386 architecture, < 1GB memory). An x86_64 modern architecture is required.
 
-### 🖥️ Per eseguire l'immagine (guest VM QEMU)
+### 🖥️ To run the image (guest VM QEMU)
 
-Dopo aver costruito l'immagine `debian-riscv64-ram-mate.img`, questi sono i requisiti per farla girare in QEMU:
+After building the `debian-riscv64-ram-mate.img` image, these are the requirements to run it in QEMU:
 
-| Componente | Minimo | Consigliato |
-|------------|--------|-------------|
-| **RAM allocata a QEMU** | 2 GB | 4 GB+ (default: 4096 MiB) |
-| **CPU host con virtualization** | Intel VT-x o AMD-V | Versione moderna della CPU |
-| **Spazio disco per l'immagine** | 6 GB | 6 GB (è fisso) |
-| **GPU/Display** | Qualsiasi (usiamo driver `dummy` che funziona ovunque) | Qualsiasi video con uscita SDL |
-| **Architettura CPU host** | x86_64 | x86_64 (obbligatorio per lo script) |
+| Component | Minimum | Recommended |
+|-----------|---------|-------------|
+| **RAM allocated to QEMU** | 2 GB | 4 GB+ (default: 4096 MiB) |
+| **Host CPU with virtualization** | Intel VT-x or AMD-V | Modern CPU version |
+| **Disk space for the image** | 6 GB | 6 GB (fixed) |
+| **GPU/Display** | Any (we use the `dummy` driver which works everywhere) | Any video with SDL output |
+| **Host CPU architecture** | x86_64 | x86_64 (required for the script) |
 
-### 📊 Tabella riassuntiva
+### 📊 Summary Table
 
-| Hardware | Puoi costruire l'immagine | Puoi eseguire l'immagine |
-|----------|--------------------------|-------------------------|
-| PC anni 2000 (i386, 512MB RAM) | ❌ No | ❌ No |
-| PC anni 2000 con VT-x/AMD-V (64-bit) | ❌ No (manca architettura) | ⚠️ Forse (se 64-bit) |
-| Laptop/modern computer (2010+) | ✅ Sì | ✅ Sì |
-| Server/cloud moderno | ✅ Sì | ✅ Sì |
+| Hardware | Can you build the image | Can you run the image |
+|----------|------------------------|----------------------|
+| PC from year 2000 (i386, 512MB RAM) | ❌ No | ❌ No |
+| PC from year 2000 with VT-x/AMD-V (64-bit) | ❌ No (missing architecture) | ⚠️ Maybe (if 64-bit) |
+| Laptop/modern computer (2010+) | ✅ Yes | ✅ Yes |
+| Modern server/cloud | ✅ Yes | ✅ Yes |
 
-## 📦 Cosa lo script fa
+## 📦 What the script does
 
-Lo script `build-riscv64-ram-mate.sh` crea un'immagine `debian-riscv64-ram-mate.img` (6 GB) contenente:
+The script `build-riscv64-ram-mate.sh` creates a `debian-riscv64-ram-mate.img` image (6 GB) containing:
 
-1. **Partizione 1**: ESP FAT32 da 256 MiB con avvia-UEFI (`BOOTX64.EFI`)
-2. **Partizione 2**: Root Linux ext4 con host Debian Trixie x86_64 minimale
-3. **Partizione 3 (opzionale)**: Persistenza ext4 da ~1GB (può essere abilitata nelle opzioni di build)
+1. **Partition 1**: ESP FAT32, 256 MiB, with UEFI boot (`BOOTX64.EFI`)
+2. **Partition 2**: Root Linux ext4 with minimal Debian Trixie x86_64 host
+3. **Partition 3 (optional)**: Persistence ext4, ~1 GB (can be enabled in build options)
 
-L'immagine include:
-- Kernel riscv64 e initramfs con `live-boot` e `toram`
-- Desktop MATE completo
-- Driver Xorg `dummy` (risolve problema risoluzione 640x480)
-- Supporto QEMU `virt` con `-device virtio-gpu-pci`
-- Rete virtuale `user` NAT
-- Possibilità di persistenza delle modifiche su partizione dedicata
+The image includes:
+- RISC-V kernel and initramfs with `live-boot` and `toram`
+- Complete MATE desktop
+- Xorg `dummy` driver (fixes 640x480 resolution problem)
+- QEMU `virt` support with `-device virtio-gpu-pci`
+- NAT virtual network `user`
+- Possibility to persist changes on dedicated partition
 
-## 🚀 Come costruire
+## 🚀 How to build
 
 ```bash
-# 1. Clona il repository
+# 1. Clone the repository
 git clone https://github.com/zdomjus60/riscv64-mate.git
 cd riscv64-mate/build-riscv64-img
 
-# 2. Rendi eseguibile lo script
+# 2. Make the script executable
 chmod +x build-riscv64-ram-mate.sh
 
-# 3. Esegui come root (richiede connessione Internet)
+# 3. Run as root (requires Internet connection)
 sudo ./build-riscv64-ram-mate.sh
 
-# 3. Attesa: la build impiega circa 15-30 minuti
-#    Viene scaricato e compilato tutto il software per riscv64
+# 3. Wait: the build takes approximately 15-30 minutes
+#    All software for riscv64 is downloaded and compiled
 
-# 4. Al termine: l'immagine si trova in ../debian-riscv64-ram-mate.img
+# 4. When complete: the image is in ../debian-riscv64-ram-mate.img
 ```
 
-## ▶️ Come avviare la VM
+## ▶️ How to start the VM
 
-Dopo la build, avvia la macchina virtuale:
+After building, start the virtual machine:
 
 ```bash
 qemu-system-riscv64 \
@@ -101,49 +101,49 @@ qemu-system-riscv64 \
   -serial null
 ```
 
-## 🔑 Credenziali del guest
+## 🔑 Guest credentials
 
 | Account | Password |
 |---------|----------|
 | `user` | `user` |
 | `root` | `root` |
 
-## 💾 Persistenza delle modifiche
+## 💾 Persistence of changes
 
-La build include una terza partizione `p3` di ~1GB etichettata `PERSISTENZA`. Per usarla:
+The build includes a third `p3` partition, ~1 GB labeled `PERSISTENCE`. To use it:
 
 ```bash
-# All'interno della VM guest:
-ls -la /persistenza    # Verifica montaggio
-cp miofile.txt /persistenza/   # Salva file (persistono al riavitto)
-sudo apt install -y nano         # Installa pacchetti (salvati)
+# Inside the guest VM:
+ls -la /persistencia    # Check mount
+cp myfile.txt /persistencia/   # Save file (persists across reboots)
+sudo apt install -y nano         # Install packages (saved)
 ```
 
-Le modifiche in `/persistenza` persistono across reboots.
+Changes in `/persistencia` persist across reboots.
 
-## 🛠️ Personalizzazione
+## 🛠️ Customization
 
-Puoi modificare questi parametri all'inizio dello script:
+You can modify these parameters at the beginning of the script:
 
-- `GUEST_RAM_MB` - RAM del guest (default 4096 = 4GB)
-- `IMG_SIZE_MB` - Dimensione immagine (default 6144 = 6GB)
-- `LIVE_MEDIA_SIZE_MB` - Dimensione media live (default 1400)
+- `GUEST_RAM_MB` - Guest RAM (default 4096 = 4GB)
+- `IMG_SIZE_MB` - Image size (default 6144 = 6GB)
+- `LIVE_MEDIA_SIZE_MB` - Live media size (default 1400)
 
-Puoi anche commentare/rimuovere la partizione di persistenza modificando le righe delle `parted` commands nello script.
+You can also comment out/remove the persistence partition by modifying the `parted` commands in the script.
 
-## 🐛 Problemi noti e workaround
+## 🐛 Known issues and workarounds
 
-- **Risoluzione 640x480**: Risolta usando driver Xorg `dummy` invece di `fbdev`
-- **Partizione persistenza**: Se piena, le modifiche verranno perse; pulisci `/persistenza` per liberare spazio
-- **Build lenta**: I pacchetti riscv64 sono molti; su hardware lento potrebbero servire 30+ minuti
+- **640x480 resolution**: Fixed by using Xorg `dummy` driver instead of `fbdev`
+- **Persistence partition**: If full, changes will be lost; clean `/persistenza` to free space
+- **Slow build**: Many riscv64 packages; on slow hardware may take 30+ minutes
 
-## 📞 Supporto
+## 📞 Support
 
-- Segnala problemi su GitHub: https://github.com/zdomjus60/riscv64-mate/issues
-- La cronologia completa di ciò che è stato analizzato e corretto è nel file `session-5843bb37-e087-4cc0-8d84-dbef7e87c398.md`
+- Report issues on GitHub: https://github.com/zdomjus60/riscv64-mate/issues
+- Full history of what was analyzed and fixed is in the file `session-5843bb37-e087-4cc0-8d84-dbef7e87c398.md`
 
 ---
 
-**Ultimo aggiornamento:** 4 dicembre 2026
+**Last updated:** 4 December 2026
 
-*Built with ❤️ per la community RISC-V*
+*Built with ❤️ for the RISC-V community*
